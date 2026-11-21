@@ -1,0 +1,53 @@
+# woodys-proxy: CLIProxyAPI for Woodys Workers' chat replies, as its own user (woody-proxy), on 127.0.0.1 only.
+# Install: sudo woodys/setup-woodys-proxy.sh (see woodys/README.md).
+[Unit]
+Description=Woodys Workers: woodys-proxy (CLIProxyAPI on 127.0.0.1:8317, signed in to the Claude and ChatGPT subscriptions)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=woody-proxy
+Group=woody-proxy
+WorkingDirectory=/var/lib/woodys-proxy
+Environment=HOME=/var/lib/woodys-proxy
+ExecStart=/opt/woodys-proxy/cli-proxy-api -config /etc/woodys-proxy/config.yaml
+Restart=always
+RestartSec=10
+UMask=0077
+
+# A small share of the server: it only passes requests on.
+CPUQuota=100%
+MemoryHigh=384M
+MemoryMax=512M
+TasksMax=256
+
+# It needs nothing but its own folder (the sign-ins and logs) and the network. No other home, no writing the system,
+# no new privileges, no capabilities.
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/woodys-proxy
+ReadOnlyPaths=/etc/woodys-proxy
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

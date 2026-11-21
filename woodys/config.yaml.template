@@ -1,0 +1,37 @@
+# woodys-proxy: CLIProxyAPI settings for Woodys Workers. setup-woodys-proxy.sh writes this to /etc/woodys-proxy/config.yaml
+# (root-owned, readable by woody-proxy only) with a new API key in place of @API_KEY@. Every other key keeps its default.
+config-version: 8
+
+server:
+  # Only this machine: the runner calls it at http://127.0.0.1:8317. Never bind it to a public address.
+  host: "127.0.0.1"
+  port: 8317
+  # A chat reply with 40 images is about 270 MB of base64 at the very most; 64 MB is plenty for Woodys Workers' replies.
+  max-request-body-bytes: 67108864
+  shutdown-timeout: 30
+
+# The management API and its web panel stay off: an empty key disables /v0 and /v8 management, and the panel is never
+# downloaded. Settings change in this file only, by root.
+management:
+  allow-remote: false
+  secret-key: ""
+  disable-control-panel: true
+
+# The key the runner sends (PROXY_API_KEY in its env file). Not a subscription's key.
+access:
+  api-keys:
+    - "@API_KEY@"
+
+oauth:
+  # The Claude and ChatGPT sign-ins (-claude-login, -codex-device-login), in woody-proxy's own folder.
+  auth-dir: "/var/lib/woodys-proxy/auths"
+
+observability:
+  logs:
+    debug: false
+    # To the journal: journalctl -u woodys-proxy.
+    logging-to-file: false
+    # Never keep what was asked or answered: the chats stay in the app.
+    request-log: false
+  usage:
+    usage-statistics-enabled: true
