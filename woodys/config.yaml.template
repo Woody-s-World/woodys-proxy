@@ -26,6 +26,15 @@ oauth:
   # The Claude and ChatGPT sign-ins (-claude-login, -codex-device-login), in woody-proxy's own folder.
   auth-dir: "/var/lib/woodys-proxy/auths"
 
+# Multi-account routing: pin all turns of a chat or task to the same subscription so prompt caching stays hot,
+# while spreading concurrent sessions across accounts and failing over automatically on 429 quota / auth errors.
+routing:
+  strategy: "round-robin"
+  session-affinity: true
+  session-affinity-ttl: "1h"
+  session-affinity-subagents: true
+  session-affinity-rebind-on: "quota"
+
 observability:
   logs:
     debug: false
